@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>David Joshua – Performance Media Buyer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --off-black: #0f0f0f;
+    --card-bg: #141414;
+    --border: #1e1e1e;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --white: #f5f5f0;
+    --muted: #6b6b6b;
+    --text: #c8c8c0;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(232,255,71,0.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+  body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 20px; height: 20px; background: var(--accent2); }
+  body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 52px; height: 52px; }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.3;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 48px;
+    z-index: 100;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  nav.scrolled {
+    background: rgba(8,8,8,0.92);
+    backdrop-filter: blur(12px);
+    border-color: var(--border);
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.02em;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    cursor: none;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    padding: 10px 22px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.2s, transform 0.2s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--accent2); color: var(--white); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(120px, 18vw, 260px);
+    color: rgba(255,255,255,0.018);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: -0.04em;
+    user-select: none;
+  }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.8s 0.3s forwards;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-tag::before {
+    content: '';
+    display: block; width: 32px; height: 1px; background: var(--accent);
+  }
+
+  .hero-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(52px, 9vw, 128px);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    opacity: 0; transform: translateY(30px);
+    animation: fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-name em { font-style: italic; color: var(--accent); }
+
+  .hero-bottom {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-top: 48px;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .hero-tagline {
+    font-size: 1rem;
+    color: var(--text);
+    max-width: 360px;
+    line-height: 1.7;
+    font-weight: 400;
+  }
+
+  .hero-stats {
+    display: flex; gap: 48px;
+  }
+  .hero-stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 16px; margin-top: 40px;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.8s 1s forwards;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--black);
+    padding: 14px 32px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: none;
+    transition: background 0.2s, transform 0.2s;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .btn-primary:hover { background: var(--accent2); color: var(--white); transform: translateY(-2px); }
+  .btn-secondary {
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 14px 32px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: none;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    background: transparent;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  .scroll-line {
+    position: absolute;
+    bottom: 0; left: 48px;
+    width: 1px; height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--accent));
+    animation: pulse 2s infinite;
+  }
+
+  /* Ticker */
+  .ticker-wrap {
+    overflow: hidden;
+    background: var(--accent);
+    padding: 12px 0;
+    white-space: nowrap;
+  }
+  .ticker {
+    display: inline-flex; gap: 0;
+    animation: ticker 20s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--black);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0 32px;
+  }
+  .ticker-item::after { content: '✦'; margin-left: 32px; }
+
+  /* SECTIONS */
+  section { padding: 120px 48px; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    display: block; width: 24px; height: 1px; background: var(--accent);
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 64px;
+  }
+
+  /* ABOUT */
+  .about { background: var(--off-black); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .about-text {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--text);
+    font-weight: 400;
+  }
+  .about-text p + p { margin-top: 24px; }
+
+  .expertise-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+  }
+  .expertise-item {
+    background: var(--card-bg);
+    padding: 20px;
+    border-left: 2px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+    font-size: 0.85rem;
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .expertise-item:hover { border-color: var(--accent); background: #1a1a1a; color: var(--white); }
+  .expertise-item .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* METRICS */
+  .metrics {
+    background: var(--black);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 80px 48px;
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0;
+  }
+  .metric-card {
+    padding: 40px 24px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .metric-card:hover::before { transform: scaleX(1); }
+  .metric-card:hover { background: var(--card-bg); }
+  .metric-card:last-child { border-right: none; }
+  .metric-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.6rem;
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .metric-val span { color: var(--accent); }
+  .metric-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 10px;
+    line-height: 1.4;
+  }
+
+  /* CASE STUDIES */
+  .case-studies { background: var(--off-black); }
+
+  .case-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    margin-bottom: 2px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .case-card:hover { border-color: rgba(232,255,71,0.3); }
+
+  .case-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 36px 48px;
+    cursor: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .case-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+  }
+  .case-title-wrap { display: flex; align-items: center; gap: 24px; }
+  .case-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    letter-spacing: -0.01em;
+  }
+  .case-badge {
+    background: var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 5px 12px;
+  }
+  .case-arrow {
+    font-size: 1.4rem;
+    color: var(--muted);
+    transition: transform 0.3s, color 0.3s;
+  }
+  .case-card.open .case-arrow { transform: rotate(45deg); color: var(--accent); }
+
+  .case-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+  .case-body-inner {
+    padding: 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 48px;
+  }
+
+  .case-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .case-body p, .case-body li {
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.75;
+    font-weight: 400;
+  }
+  .case-body ul { list-style: none; }
+  .case-body li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .case-body li::before { content: '→'; color: var(--accent); font-size: 0.78rem; margin-top: 2px; flex-shrink: 0; }
+
+  .case-results {
+    grid-column: span 3;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+    background: var(--black);
+    padding: 32px;
+    border: 1px solid var(--border);
+  }
+  .result-item { text-align: center; }
+  .result-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .result-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 4px;
+  }
+
+  .case-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+  }
+  .case-meta-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .case-meta-item strong { color: var(--text); margin-left: 8px; }
+
+  /* CONTACT */
+  .contact { background: var(--black); }
+  .contact-inner {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .contact-headline {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .contact-headline em { font-style: italic; color: var(--accent); }
+  .contact-sub {
+    margin-top: 24px;
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .contact-links { display: flex; flex-direction: column; gap: 2px; }
+  .contact-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--white);
+    transition: background 0.2s, border-color 0.2s;
+    cursor: none;
+  }
+  .contact-link:hover { background: #1a1a1a; border-color: rgba(232,255,71,0.4); }
+  .contact-link-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 4px;
+  }
+  .contact-link-val {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .contact-link-arrow { font-size: 1.2rem; color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    background: var(--off-black);
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+  }
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links, .nav-cta { display: none; }
+    section { padding: 80px 24px; }
+    .hero { padding: 0 24px 64px; }
+    .about-grid, .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+    .metrics-grid { grid-template-columns: repeat(3, 1fr); }
+    .metric-card:nth-child(3) { border-right: none; }
+    .case-body-inner { grid-template-columns: 1fr; }
+    .case-results { grid-column: span 1; }
+    .hero-bottom { flex-direction: column; align-items: flex-start; gap: 32px; }
+    .footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">David<span>.</span>Joshua</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#metrics">Results</a></li>
+    <li><a href="#cases">Case Studies</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Hire Me</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text">MEDIA</div>
+  <div class="scroll-line"></div>
+
+  <div class="hero-tag">Performance Media Buyer & Full-Funnel Strategist</div>
+
+  <h1 class="hero-name">
+    David<br><em>Joshua</em>
+  </h1>
+
+  <div class="hero-bottom">
+    <p class="hero-tagline">Data-driven growth for SaaS, Course Creators & Agencies. Turning ad spend into measurable revenue.</p>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">$67k+</div>
+        <div class="hero-stat-label">Ad Spend Managed</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">$280k+</div>
+        <div class="hero-stat-label">Revenue Attributed</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">5yr</div>
+        <div class="hero-stat-label">Experience</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-ctas">
+    <a href="#cases" class="btn-primary">View Case Studies ↓</a>
+    <a href="#contact" class="btn-secondary">Contact Me</a>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-item">Meta Ads Strategy</span>
+    <span class="ticker-item">Full-Funnel Architecture</span>
+    <span class="ticker-item">Creative Testing</span>
+    <span class="ticker-item">Audience Segmentation</span>
+    <span class="ticker-item">Conversion Rate Optimization</span>
+    <span class="ticker-item">Performance Analytics</span>
+    <span class="ticker-item">Lookalike Modeling</span>
+    <span class="ticker-item">Budget Scaling</span>
+    <span class="ticker-item">Meta Ads Strategy</span>
+    <span class="ticker-item">Full-Funnel Architecture</span>
+    <span class="ticker-item">Creative Testing</span>
+    <span class="ticker-item">Audience Segmentation</span>
+    <span class="ticker-item">Conversion Rate Optimization</span>
+    <span class="ticker-item">Performance Analytics</span>
+    <span class="ticker-item">Lookalike Modeling</span>
+    <span class="ticker-item">Budget Scaling</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="section-label">About</div>
+  <h2 class="section-title reveal">The Strategist<br>Behind the Numbers</h2>
+  <div class="about-grid">
+    <div class="about-text reveal reveal-delay-1">
+      <p>David Joshua is a Performance Media Buyer with over 5 years of experience managing paid acquisition campaigns across SaaS, course creators, and agency accounts.</p>
+      <p>He has managed over $67,000 in ad spend, driving 1,300+ tracked conversions and over $280,000 in attributed revenue — turning budgets into scalable, measurable growth engines.</p>
+      <p>He specializes in Meta Ads strategy, funnel architecture, creative testing frameworks, and scalable performance systems focused on results that compound over time.</p>
+    </div>
+    <div class="expertise-grid reveal reveal-delay-2">
+      <div class="expertise-item"><span class="tag">01</span>Meta Ads Strategy & Campaign Structuring</div>
+      <div class="expertise-item"><span class="tag">02</span>Full-Funnel Architecture (TOF → MOF → BOF)</div>
+      <div class="expertise-item"><span class="tag">03</span>Audience Research & Segmentation</div>
+      <div class="expertise-item"><span class="tag">04</span>Creative Testing & Optimization</div>
+      <div class="expertise-item"><span class="tag">05</span>Conversion Rate Optimization</div>
+      <div class="expertise-item"><span class="tag">06</span>Performance Analytics & Reporting</div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<div class="metrics" id="metrics">
+  <div class="metrics-grid">
+    <div class="metric-card reveal">
+      <div class="metric-val">$67k<span>+</span></div>
+      <div class="metric-desc">Total Ad Spend<br>Managed</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-1">
+      <div class="metric-val">1,300<span>+</span></div>
+      <div class="metric-desc">Conversions<br>Generated</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-2">
+      <div class="metric-val">$280k<span>+</span></div>
+      <div class="metric-desc">Attributed<br>Revenue</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-3">
+      <div class="metric-val">$7k</div>
+      <div class="metric-desc">Highest Monthly<br>Budget</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-1">
+      <div class="metric-val">16<span>%</span></div>
+      <div class="metric-desc">Peak<br>CTR</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-2">
+      <div class="metric-val">$0.05</div>
+      <div class="metric-desc">Lowest<br>CPC Achieved</div>
+    </div>
+  </div>
+</div>
+
+<!-- CASE STUDIES -->
+<section class="case-studies" id="cases">
+  <div class="section-label">Case Studies</div>
+  <h2 class="section-title reveal">Proven Results<br>Across Industries</h2>
+
+  <!-- Case 1 -->
+  <div class="case-card reveal" data-case="0">
+    <div class="case-header" onclick="toggleCase(this)">
+      <span class="case-num">01 / 03</span>
+      <div class="case-title-wrap">
+        <h3 class="case-title">Ascendvice</h3>
+        <span class="case-badge">Course Creator</span>
+      </div>
+      <span class="case-arrow">+</span>
+    </div>
+    <div class="case-body">
+      <div class="case-body-inner">
+        <div>
+          <div class="case-section-title">The Challenge</div>
+          <p>Ascendvice needed to scale online course sales beyond organic reach. The core challenge was building a reliable paid acquisition system that could generate consistent purchases while maintaining profitable CPAs — without burning through budget on unqualified traffic.</p>
+        </div>
+        <div>
+          <div class="case-section-title">Strategy Implemented</div>
+          <ul>
+            <li>Full-funnel campaign structure (TOF → MOF → BOF)</li>
+            <li>Audience segmentation & lookalike modeling from buyers</li>
+            <li>Systematic creative testing framework to find winners fast</li>
+            <li>Retargeting sequences targeting high-intent visitors</li>
+            <li>Budget scaling strategy tied to CPA thresholds</li>
+          </ul>
+        </div>
+        <div>
+          <div class="case-section-title">Execution</div>
+          <p>Launched with a 3-stage funnel: cold interest audiences at TOF, engaged video viewers at MOF, and aggressive retargeting at BOF. Ran 5–7 creative variants per ad set in weekly testing cycles, pausing losers and scaling winners. Budget was scaled in 20% increments on proven ad sets.</p>
+        </div>
+        <div class="case-results">
+          <div class="result-item">
+            <div class="result-num">1,300+</div>
+            <div class="result-label">Tracked Purchases</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num">$280k+</div>
+            <div class="result-label">Revenue Generated</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num">16%</div>
+            <div class="result-label">Peak CTR Achieved</div>
+          </div>
+        </div>
+      </div>
+      <div class="case-meta">
+        <span class="case-meta-item">Role <strong>Performance Media Buyer</strong></span>
+        <span class="case-meta-item">Duration <strong>Jan 2025 – Mar 2026 (1y 2m)</strong></span>
+        <span class="case-meta-item">Platform <strong>Meta Ads</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Case 2 -->
+  <div class="case-card reveal reveal-delay-1" data-case="1">
+    <div class="case-header" onclick="toggleCase(this)">
+      <span class="case-num">02 / 03</span>
+      <div class="case-title-wrap">
+        <h3 class="case-title">Paperbell</h3>
+        <span class="case-badge">SaaS</span>
+      </div>
+      <span class="case-arrow">+</span>
+    </div>
+    <div class="case-body">
+      <div class="case-body-inner">
+        <div>
+          <div class="case-section-title">The Challenge</div>
+          <p>Paperbell, a coaching & scheduling SaaS, struggled with a poor trial-to-paid conversion rate. Paid traffic was generating trials but not converting them to subscribers. The challenge was optimizing campaigns to attract high-intent users most likely to convert — while keeping CPA in check.</p>
+        </div>
+        <div>
+          <div class="case-section-title">Strategy Implemented</div>
+          <ul>
+            <li>Full-funnel structure aligned with the SaaS trial model</li>
+            <li>Audience segmentation targeting coaches & consultants</li>
+            <li>Creative testing focused on pain-point-driven messaging</li>
+            <li>Retargeting of trial users at day 3, 7, and 14</li>
+            <li>Budget reallocation to highest-converting ad sets</li>
+          </ul>
+        </div>
+        <div>
+          <div class="case-section-title">Execution</div>
+          <p>Rebuilt campaign structure from scratch with audience separation by funnel stage. Implemented a dedicated retargeting campaign for trial users segmented by days since sign-up. Tested urgency-based creative at BOF to push conversion. Analyzed pixel data weekly to prune underperformers and reinvest.</p>
+        </div>
+        <div class="case-results">
+          <div class="result-item">
+            <div class="result-num">$62k+</div>
+            <div class="result-label">Sales Generated</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num">+40%</div>
+            <div class="result-label">Trial-to-Purchase Lift</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num">6mo</div>
+            <div class="result-label">Engagement Period</div>
+          </div>
+        </div>
+      </div>
+      <div class="case-meta">
+        <span class="case-meta-item">Role <strong>Junior Media Buyer</strong></span>
+        <span class="case-meta-item">Duration <strong>Aug 2024 – Feb 2025 (6m)</strong></span>
+        <span class="case-meta-item">Platform <strong>Meta Ads</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Case 3 -->
+  <div class="case-card reveal reveal-delay-2" data-case="2">
+    <div class="case-header" onclick="toggleCase(this)">
+      <span class="case-num">03 / 03</span>
+      <div class="case-title-wrap">
+        <h3 class="case-title">DetailDirect.ai</h3>
+        <span class="case-badge">Agency</span>
+      </div>
+      <span class="case-arrow">+</span>
+    </div>
+    <div class="case-body">
+      <div class="case-body-inner">
+        <div>
+          <div class="case-section-title">The Challenge</div>
+          <p>DetailDirect.ai needed to build a scalable multi-client acquisition system. CPAs were too high and inconsistent across accounts, making it difficult to scale profitably. The challenge was creating a repeatable playbook that could be applied across different clients without starting from zero each time.</p>
+        </div>
+        <div>
+          <div class="case-section-title">Strategy Implemented</div>
+          <ul>
+            <li>Standardized full-funnel template (TOF → MOF → BOF)</li>
+            <li>Cross-client audience segmentation framework</li>
+            <li>Systematic creative testing process for each vertical</li>
+            <li>CPA-based budget reallocation across all accounts</li>
+            <li>Multi-client retargeting and budget scaling playbook</li>
+          </ul>
+        </div>
+        <div>
+          <div class="case-section-title">Execution</div>
+          <p>Built a modular campaign framework reusable across client accounts. Introduced a weekly creative rotation system with standardized performance KPIs. Established a CPA ceiling per client, with automatic budget freezes when costs rose above threshold. Reporting was centralized for cross-account insight and faster decisions.</p>
+        </div>
+        <div class="case-results">
+          <div class="result-item">
+            <div class="result-num">25%</div>
+            <div class="result-label">CPA Reduction</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num">Multi</div>
+            <div class="result-label">Client System Built</div>
+          </div>
+          <div class="result-item">
+            <div class="result-num">1y 2m</div>
+            <div class="result-label">Engagement Period</div>
+          </div>
+        </div>
+      </div>
+      <div class="case-meta">
+        <span class="case-meta-item">Role <strong>Senior Marketing Lead</strong></span>
+        <span class="case-meta-item">Duration <strong>Oct 2023 – Dec 2024 (1y 2m)</strong></span>
+        <span class="case-meta-item">Platform <strong>Meta Ads</strong></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <div>
+      <div class="section-label reveal">Contact</div>
+      <h2 class="contact-headline reveal reveal-delay-1">Let's Build<br><em>Something</em><br>That Scales.</h2>
+      <p class="contact-sub reveal reveal-delay-2">Ready to turn your ad spend into predictable, measurable revenue? Let's talk strategy.</p>
+    </div>
+    <div class="contact-links reveal reveal-delay-1">
+      <a class="contact-link" href="mailto:signaldept.meta@gmail.com">
+        <div>
+          <div class="contact-link-label">Email</div>
+          <div class="contact-link-val">signaldept.meta@gmail.com</div>
+        </div>
+        <span class="contact-link-arrow">↗</span>
+      </a>
+      <a class="contact-link" href="https://wa.me/2348135953086" target="_blank">
+        <div>
+          <div class="contact-link-label">WhatsApp</div>
+          <div class="contact-link-val">08135953086</div>
+        </div>
+        <span class="contact-link-arrow">↗</span>
+      </a>
+      <a class="contact-link" href="tel:08135953086">
+        <div>
+          <div class="contact-link-label">Phone</div>
+          <div class="contact-link-val">08135953086</div>
+        </div>
+        <span class="contact-link-arrow">↗</span>
+      </a>
+      <a class="contact-link" href="https://instagram.com/david_joshua.o" target="_blank">
+        <div>
+          <div class="contact-link-label">Instagram</div>
+          <div class="contact-link-val">@david_joshua.o</div>
+        </div>
+        <span class="contact-link-arrow">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">David<span style="color:var(--accent)">.</span>Joshua</div>
+  <div class="footer-copy">© 2025 David Joshua. Performance Media Buyer & Full-Funnel Strategist.</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Case study toggle
+  function toggleCase(header) {
+    const card = header.parentElement;
+    const body = card.querySelector('.case-body');
+    const isOpen = card.classList.contains('open');
+    // Close all
+    document.querySelectorAll('.case-card').forEach(c => {
+      c.classList.remove('open');
+      c.querySelector('.case-body').style.maxHeight = '0';
+    });
+    if (!isOpen) {
+      card.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  }
+</script>
+</body>
+</html>
